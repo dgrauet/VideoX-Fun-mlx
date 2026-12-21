@@ -1,6 +1,7 @@
 """Tests for the DDIM scheduler."""
 
 import mlx.core as mx
+
 from videox_fun_mlx.pipeline.scheduler import DDIMScheduler
 
 

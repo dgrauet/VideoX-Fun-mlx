@@ -11,9 +11,9 @@ I*bits/32), so infer them instead of bailing out.
 import json
 
 import mlx.core as mx
-import mlx.nn as nn
 import numpy as np
 import pytest
+from mlx import nn
 
 from videox_fun_mlx.utils import quantize_model_from_weights
 

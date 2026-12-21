@@ -58,7 +58,7 @@ class TestCausalConv3d:
         """Temporal stride should reduce output temporal dimension."""
         conv = CogVideoXCausalConv3d(4, 8, kernel_size=3, stride=2, pad_mode="constant")
         x = mx.random.normal((1, 8, 8, 8, 4))
-        out, cache = conv(x)
+        out, _cache = conv(x)
         mx.eval(out)
         # Stride 2 on temporal dim: (8 + 2 pad - 3) / 2 + 1 = 4 (approx)
         assert out.shape[0] == 1
@@ -73,7 +73,7 @@ class TestSpatialNorm3D:
         norm = CogVideoXSpatialNorm3D(f_channels=32, zq_channels=16, groups=8)
         f = mx.random.normal((1, 4, 8, 8, 32))
         zq = mx.random.normal((1, 4, 8, 8, 16))
-        out, cache = norm(f, zq)
+        out, _cache = norm(f, zq)
         mx.eval(out)
         assert out.shape == f.shape
 
@@ -82,7 +82,7 @@ class TestSpatialNorm3D:
         norm = CogVideoXSpatialNorm3D(f_channels=32, zq_channels=16, groups=8)
         f = mx.random.normal((1, 4, 8, 8, 32))
         zq = mx.random.normal((1, 2, 4, 4, 16))  # smaller than f
-        out, cache = norm(f, zq)
+        out, _cache = norm(f, zq)
         mx.eval(out)
         assert out.shape == f.shape
 
@@ -91,7 +91,7 @@ class TestSpatialNorm3D:
         norm = CogVideoXSpatialNorm3D(f_channels=32, zq_channels=16, groups=8)
         f = mx.random.normal((1, 5, 8, 8, 32))  # odd D=5
         zq = mx.random.normal((1, 3, 4, 4, 16))
-        out, cache = norm(f, zq)
+        out, _cache = norm(f, zq)
         mx.eval(out)
         assert out.shape == f.shape
 
@@ -148,7 +148,7 @@ class TestResnetBlock3D:
         """ResnetBlock3D with same in/out channels."""
         block = CogVideoXResnetBlock3D(in_channels=32, out_channels=32)
         x = mx.random.normal((1, 4, 8, 8, 32))
-        out, cache = block(x)
+        out, _cache = block(x)
         mx.eval(out)
         assert out.shape == (1, 4, 8, 8, 32)
 
@@ -156,7 +156,7 @@ class TestResnetBlock3D:
         """ResnetBlock3D with different in/out channels uses shortcut."""
         block = CogVideoXResnetBlock3D(in_channels=32, out_channels=64)
         x = mx.random.normal((1, 4, 8, 8, 32))
-        out, cache = block(x)
+        out, _cache = block(x)
         mx.eval(out)
         assert out.shape == (1, 4, 8, 8, 64)
 
@@ -165,7 +165,7 @@ class TestResnetBlock3D:
         block = CogVideoXResnetBlock3D(in_channels=32, temb_channels=128)
         x = mx.random.normal((1, 4, 8, 8, 32))
         temb = mx.random.normal((1, 128))
-        out, cache = block(x, temb=temb)
+        out, _cache = block(x, temb=temb)
         mx.eval(out)
         assert out.shape == (1, 4, 8, 8, 32)
 
@@ -173,7 +173,7 @@ class TestResnetBlock3D:
         """ResnetBlock3D with conv_shortcut=True for channel change."""
         block = CogVideoXResnetBlock3D(in_channels=32, out_channels=64, conv_shortcut=True)
         x = mx.random.normal((1, 4, 8, 8, 32))
-        out, cache = block(x)
+        out, _cache = block(x)
         mx.eval(out)
         assert out.shape == (1, 4, 8, 8, 64)
 
@@ -190,6 +190,6 @@ class TestResnetBlock3D:
         """ResnetBlock3D with temb_channels=0 should work without temb_proj."""
         block = CogVideoXResnetBlock3D(in_channels=32, temb_channels=0)
         x = mx.random.normal((1, 4, 8, 8, 32))
-        out, cache = block(x)
+        out, _cache = block(x)
         mx.eval(out)
         assert out.shape == (1, 4, 8, 8, 32)

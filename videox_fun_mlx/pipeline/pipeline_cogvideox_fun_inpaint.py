@@ -7,16 +7,13 @@ Complete pipeline matching the original VideoX-Fun implementation:
 - Dynamic CFG support
 """
 
-from typing import Optional, Tuple
-
 import mlx.core as mx
 import numpy as np
 
-from videox_fun_mlx.models.cogvideox_vae import AutoencoderKLCogVideoX
 from videox_fun_mlx.models.cogvideox_transformer3d import CogVideoXTransformer3DModel
+from videox_fun_mlx.models.cogvideox_vae import AutoencoderKLCogVideoX
 from videox_fun_mlx.models.embeddings import get_3d_rotary_pos_embed
 from videox_fun_mlx.pipeline.scheduler import DDIMScheduler
-
 
 # VAE spatial downscale factor (4 down blocks with stride 2 = 2^3 = 8 for 3 non-final blocks)
 VAE_SCALE_FACTOR_SPATIAL = 8
@@ -24,7 +21,7 @@ VAE_SCALE_FACTOR_SPATIAL = 8
 
 def _resize_mask_to_latent(mask: mx.array, latent_shape: tuple) -> mx.array:
     """Resize a binary mask to match latent spatial dimensions via nearest neighbor."""
-    B, D, H, W, _ = mask.shape
+    _B, D, H, W, _ = mask.shape
     _, D_t, H_t, W_t, _ = latent_shape
 
     mask_np = np.array(mask)
@@ -81,7 +78,7 @@ class CogVideoXFunInpaintPipeline:
         height: int,
         width: int,
         num_latent_frames: int,
-    ) -> Optional[Tuple[mx.array, mx.array]]:
+    ) -> tuple[mx.array, mx.array] | None:
         """Compute 3D RoPE matching the original pipeline exactly."""
         if not self.transformer._config.get("use_rotary_positional_embeddings"):
             return None
@@ -121,12 +118,12 @@ class CogVideoXFunInpaintPipeline:
         self,
         video: mx.array,
         mask: mx.array,
-        prompt: Optional[str] = None,
+        prompt: str | None = None,
         negative_prompt: str = "",
-        prompt_embeds: Optional[mx.array] = None,
+        prompt_embeds: mx.array | None = None,
         num_inference_steps: int = 50,
         guidance_scale: float = 6.0,
-        seed: Optional[int] = None,
+        seed: int | None = None,
     ) -> mx.array:
         """Run video inpainting.
 
@@ -144,7 +141,7 @@ class CogVideoXFunInpaintPipeline:
             (B, D_out, H, W, C) output video, values in [0, 1].
         """
         do_cfg = guidance_scale > 1.0
-        B, D_vid, H_vid, W_vid, C_vid = video.shape
+        _B, _D_vid, H_vid, W_vid, _C_vid = video.shape
 
         # 1. Encode prompt
         if prompt_embeds is None:
@@ -232,6 +229,7 @@ class CogVideoXFunInpaintPipeline:
     def from_pretrained(cls, model_path: str, **kwargs):
         """Load pipeline from a pretrained model directory."""
         import os
+
         from videox_fun_mlx.models.t5_encoder import T5Encoder
         from videox_fun_mlx.models.tokenizer import T5Tokenizer
 

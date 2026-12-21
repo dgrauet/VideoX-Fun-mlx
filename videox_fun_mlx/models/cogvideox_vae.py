@@ -20,12 +20,10 @@ Original PyTorch code uses channels-first: (B, C, D, H, W).
 """
 
 import math
-from typing import Dict, List, Optional, Tuple, Union
 
 import mlx.core as mx
-import mlx.nn as nn
-
-from mlx_arsenal.spatial import upsample_nearest, interpolate_3d, avg_pool1d, replicate_pad
+from mlx import nn
+from mlx_arsenal.spatial import avg_pool1d, interpolate_3d, replicate_pad, upsample_nearest
 
 
 class CogVideoXCausalConv3d(nn.Module):
@@ -44,7 +42,7 @@ class CogVideoXCausalConv3d(nn.Module):
         self,
         in_channels: int,
         out_channels: int,
-        kernel_size: Union[int, Tuple[int, int, int]],
+        kernel_size: int | tuple[int, int, int],
         stride: int = 1,
         dilation: int = 1,
         pad_mode: str = "constant",
@@ -74,7 +72,7 @@ class CogVideoXCausalConv3d(nn.Module):
             bias=True,
         )
 
-    def __call__(self, inputs: mx.array, conv_cache: Optional[mx.array] = None) -> Tuple[mx.array, Optional[mx.array]]:
+    def __call__(self, inputs: mx.array, conv_cache: mx.array | None = None) -> tuple[mx.array, mx.array | None]:
         """Forward pass.
 
         Args:
@@ -151,8 +149,8 @@ class CogVideoXSpatialNorm3D(nn.Module):
         self,
         f: mx.array,
         zq: mx.array,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -307,14 +305,14 @@ class CogVideoXResnetBlock3D(nn.Module):
     def __init__(
         self,
         in_channels: int,
-        out_channels: Optional[int] = None,
+        out_channels: int | None = None,
         dropout: float = 0.0,
         temb_channels: int = 512,
         groups: int = 32,
         eps: float = 1e-6,
         non_linearity: str = "swish",
         conv_shortcut: bool = False,
-        spatial_norm_dim: Optional[int] = None,
+        spatial_norm_dim: int | None = None,
         pad_mode: str = "first",
     ):
         super().__init__()
@@ -380,10 +378,10 @@ class CogVideoXResnetBlock3D(nn.Module):
     def __call__(
         self,
         inputs: mx.array,
-        temb: Optional[mx.array] = None,
-        zq: Optional[mx.array] = None,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        temb: mx.array | None = None,
+        zq: mx.array | None = None,
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -583,10 +581,10 @@ class CogVideoXDownBlock3D(nn.Module):
     def __call__(
         self,
         hidden_states: mx.array,
-        temb: Optional[mx.array] = None,
-        zq: Optional[mx.array] = None,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        temb: mx.array | None = None,
+        zq: mx.array | None = None,
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -598,7 +596,7 @@ class CogVideoXDownBlock3D(nn.Module):
         Returns:
             Tuple of (output, new_conv_cache).
         """
-        new_conv_cache: Dict[str, mx.array] = {}
+        new_conv_cache: dict[str, mx.array] = {}
         conv_cache = conv_cache or {}
 
         for i, resnet in enumerate(self.resnets):
@@ -640,7 +638,7 @@ class CogVideoXMidBlock3D(nn.Module):
         resnet_eps: float = 1e-6,
         resnet_act_fn: str = "swish",
         resnet_groups: int = 32,
-        spatial_norm_dim: Optional[int] = None,
+        spatial_norm_dim: int | None = None,
         pad_mode: str = "first",
     ):
         super().__init__()
@@ -665,10 +663,10 @@ class CogVideoXMidBlock3D(nn.Module):
     def __call__(
         self,
         hidden_states: mx.array,
-        temb: Optional[mx.array] = None,
-        zq: Optional[mx.array] = None,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        temb: mx.array | None = None,
+        zq: mx.array | None = None,
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -680,7 +678,7 @@ class CogVideoXMidBlock3D(nn.Module):
         Returns:
             Tuple of (output, new_conv_cache).
         """
-        new_conv_cache: Dict[str, mx.array] = {}
+        new_conv_cache: dict[str, mx.array] = {}
         conv_cache = conv_cache or {}
 
         for i, resnet in enumerate(self.resnets):
@@ -765,10 +763,10 @@ class CogVideoXUpBlock3D(nn.Module):
     def __call__(
         self,
         hidden_states: mx.array,
-        temb: Optional[mx.array] = None,
-        zq: Optional[mx.array] = None,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        temb: mx.array | None = None,
+        zq: mx.array | None = None,
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -780,7 +778,7 @@ class CogVideoXUpBlock3D(nn.Module):
         Returns:
             Tuple of (output, new_conv_cache).
         """
-        new_conv_cache: Dict[str, mx.array] = {}
+        new_conv_cache: dict[str, mx.array] = {}
         conv_cache = conv_cache or {}
 
         for i, resnet in enumerate(self.resnets):
@@ -820,13 +818,13 @@ class CogVideoXEncoder3D(nn.Module):
         self,
         in_channels: int = 3,
         out_channels: int = 16,
-        down_block_types: Tuple[str, ...] = (
+        down_block_types: tuple[str, ...] = (
             "CogVideoXDownBlock3D",
             "CogVideoXDownBlock3D",
             "CogVideoXDownBlock3D",
             "CogVideoXDownBlock3D",
         ),
-        block_out_channels: Tuple[int, ...] = (128, 256, 256, 512),
+        block_out_channels: tuple[int, ...] = (128, 256, 256, 512),
         layers_per_block: int = 3,
         act_fn: str = "silu",
         norm_eps: float = 1e-6,
@@ -840,7 +838,7 @@ class CogVideoXEncoder3D(nn.Module):
         temporal_compress_level = int(math.log2(temporal_compression_ratio))
 
         self.conv_in = CogVideoXCausalConv3d(in_channels, block_out_channels[0], kernel_size=3, pad_mode=pad_mode)
-        self.down_blocks: List[CogVideoXDownBlock3D] = []
+        self.down_blocks: list[CogVideoXDownBlock3D] = []
 
         # Down blocks
         output_channel = block_out_channels[0]
@@ -888,9 +886,9 @@ class CogVideoXEncoder3D(nn.Module):
     def __call__(
         self,
         sample: mx.array,
-        temb: Optional[mx.array] = None,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        temb: mx.array | None = None,
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -902,7 +900,7 @@ class CogVideoXEncoder3D(nn.Module):
             Tuple of (output, new_conv_cache). Output has ``2 * out_channels``
             channels (mean + logvar).
         """
-        new_conv_cache: Dict[str, mx.array] = {}
+        new_conv_cache: dict[str, mx.array] = {}
         conv_cache = conv_cache or {}
 
         hidden_states, new_conv_cache["conv_in"] = self.conv_in(sample, conv_cache=conv_cache.get("conv_in"))
@@ -951,13 +949,13 @@ class CogVideoXDecoder3D(nn.Module):
         self,
         in_channels: int = 16,
         out_channels: int = 3,
-        up_block_types: Tuple[str, ...] = (
+        up_block_types: tuple[str, ...] = (
             "CogVideoXUpBlock3D",
             "CogVideoXUpBlock3D",
             "CogVideoXUpBlock3D",
             "CogVideoXUpBlock3D",
         ),
-        block_out_channels: Tuple[int, ...] = (128, 256, 256, 512),
+        block_out_channels: tuple[int, ...] = (128, 256, 256, 512),
         layers_per_block: int = 3,
         act_fn: str = "silu",
         norm_eps: float = 1e-6,
@@ -987,7 +985,7 @@ class CogVideoXDecoder3D(nn.Module):
         )
 
         # Up blocks
-        self.up_blocks: List[CogVideoXUpBlock3D] = []
+        self.up_blocks: list[CogVideoXUpBlock3D] = []
 
         output_channel = reversed_block_out_channels[0]
         temporal_compress_level = int(math.log2(temporal_compression_ratio))
@@ -1026,9 +1024,9 @@ class CogVideoXDecoder3D(nn.Module):
     def __call__(
         self,
         sample: mx.array,
-        temb: Optional[mx.array] = None,
-        conv_cache: Optional[Dict[str, mx.array]] = None,
-    ) -> Tuple[mx.array, Dict[str, mx.array]]:
+        temb: mx.array | None = None,
+        conv_cache: dict[str, mx.array] | None = None,
+    ) -> tuple[mx.array, dict[str, mx.array]]:
         """Forward pass.
 
         Args:
@@ -1039,7 +1037,7 @@ class CogVideoXDecoder3D(nn.Module):
         Returns:
             Tuple of (output, new_conv_cache).
         """
-        new_conv_cache: Dict[str, mx.array] = {}
+        new_conv_cache: dict[str, mx.array] = {}
         conv_cache = conv_cache or {}
 
         hidden_states, new_conv_cache["conv_in"] = self.conv_in(sample, conv_cache=conv_cache.get("conv_in"))
@@ -1076,19 +1074,19 @@ class AutoencoderKLCogVideoX(nn.Module):
         self,
         in_channels: int = 3,
         out_channels: int = 3,
-        down_block_types: Tuple[str, ...] = (
+        down_block_types: tuple[str, ...] = (
             "CogVideoXDownBlock3D",
             "CogVideoXDownBlock3D",
             "CogVideoXDownBlock3D",
             "CogVideoXDownBlock3D",
         ),
-        up_block_types: Tuple[str, ...] = (
+        up_block_types: tuple[str, ...] = (
             "CogVideoXUpBlock3D",
             "CogVideoXUpBlock3D",
             "CogVideoXUpBlock3D",
             "CogVideoXUpBlock3D",
         ),
-        block_out_channels: Tuple[int, ...] = (128, 256, 256, 512),
+        block_out_channels: tuple[int, ...] = (128, 256, 256, 512),
         latent_channels: int = 16,
         layers_per_block: int = 3,
         act_fn: str = "silu",
@@ -1096,7 +1094,7 @@ class AutoencoderKLCogVideoX(nn.Module):
         norm_num_groups: int = 32,
         temporal_compression_ratio: float = 4,
         scaling_factor: float = 1.15258426,
-        shift_factor: Optional[float] = None,
+        shift_factor: float | None = None,
         **kwargs,
     ):
         super().__init__()
@@ -1137,9 +1135,10 @@ class AutoencoderKLCogVideoX(nn.Module):
         return dec
 
     @classmethod
-    def from_pretrained(cls, pretrained_model_path: str, subfolder: str = None):
+    def from_pretrained(cls, pretrained_model_path: str, subfolder: str | None = None):
         """Load from mlx-forge converted dir or PyTorch HuggingFace dir."""
         import os
+
         from videox_fun_mlx.utils import load_config, load_mlx_weights
 
         # If subfolder specified, it's HuggingFace style (path/vae/)

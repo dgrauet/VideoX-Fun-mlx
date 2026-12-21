@@ -1,7 +1,6 @@
 """T5 tokenizer wrapper using sentencepiece."""
 
 import os
-from typing import List, Union
 
 import mlx.core as mx
 
@@ -38,8 +37,8 @@ class T5Tokenizer:
 
     def __call__(
         self,
-        text: Union[str, List[str]],
-        max_length: int = None,
+        text: str | list[str],
+        max_length: int | None = None,
     ) -> mx.array:
         """Tokenize text to padded token IDs.
 
