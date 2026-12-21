@@ -5,8 +5,39 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # `ready_for_review` starts the macOS jobs when a draft is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
+  # Full matrix once a week (skipped when main did not change) and on demand.
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Decides whether the macOS jobs run and on which matrix; see
+  # .github/scripts/ci-plan.sh (macOS runners are scarce, the full gate runs
+  # locally before pushing).
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      run_tests: ${{ steps.plan.outputs.run_tests }}
+      pythons: ${{ steps.plan.outputs.pythons }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: bash .github/scripts/ci-plan.sh
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -30,6 +61,8 @@ jobs:
         continue-on-error: true
 
   test:
+    needs: plan
+    if: needs.plan.outputs.run_tests == 'true'
     # arm64 runner — MLX requires Apple Silicon. The root pyproject carries the
     # vendored upstream deps (decord has no macOS arm64 wheel), so install only
     # what the MLX test suite imports instead of `uv sync`.
