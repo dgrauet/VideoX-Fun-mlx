@@ -36,7 +36,7 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
-    "ruff>=0.7.0",
+    "ruff==0.17.8",
     "ty>=0.0.0a1",
 ]
 
@@ -45,6 +45,9 @@ Repository = "https://github.com/aigc-apps/VideoX-Fun"
 # Used by Comfy Registry https://comfyregistry.org
 
 [tool.ruff]
+# The default rule set changes between ruff releases (0.16 broke main): bump on
+# purpose, together with the dev extra above and .github/workflows/ci.yml.
+required-version = "==0.17.8"
 line-length = 120
 target-version = "py310"
 # videox_fun/ is vendored upstream (aigc-apps/VideoX-Fun) — kept iso-upstream, not linted.

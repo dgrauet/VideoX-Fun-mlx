@@ -7,13 +7,11 @@ All sequence operations use (B, L, D) format.
 import json
 import math
 import os
-from typing import List, Optional, Tuple
 
 import mlx.core as mx
-import mlx.nn as nn
+from mlx import nn
 
-from .embeddings import get_3d_sincos_pos_embed, apply_rotary_emb
-
+from .embeddings import apply_rotary_emb, get_3d_sincos_pos_embed
 
 # ---------------------------------------------------------------------------
 # Normalization layers
@@ -166,8 +164,8 @@ class Attention(nn.Module):
         self,
         hidden_states: mx.array,
         encoder_hidden_states: mx.array,
-        image_rotary_emb: Optional[Tuple[mx.array, mx.array]] = None,
-    ) -> Tuple[mx.array, mx.array]:
+        image_rotary_emb: tuple[mx.array, mx.array] | None = None,
+    ) -> tuple[mx.array, mx.array]:
         """Concatenated self-attention over text + video tokens.
 
         Args:
@@ -235,7 +233,7 @@ class CogVideoXPatchEmbed(nn.Module):
     def __init__(
         self,
         patch_size: int = 2,
-        patch_size_t: Optional[int] = None,
+        patch_size_t: int | None = None,
         in_channels: int = 16,
         embed_dim: int = 1920,
         text_embed_dim: int = 4096,
@@ -327,7 +325,7 @@ class CogVideoXPatchEmbed(nn.Module):
             img = image_embeds.reshape(B * num_frames, channels, height, width)
             img = img.transpose(0, 2, 3, 1)  # NCHW -> NHWC for MLX Conv2d
             img = self.proj(img)  # (B*F, H', W', embed_dim)
-            BF, H2, W2, D = img.shape
+            _BF, H2, W2, D = img.shape
             img = img.reshape(B, num_frames, H2 * W2, D)
             image_embeds = img.reshape(B, num_frames * H2 * W2, D)
         else:
@@ -391,7 +389,7 @@ class CogVideoXBlock(nn.Module):
         qk_norm: bool = True,
         norm_elementwise_affine: bool = True,
         norm_eps: float = 1e-5,
-        ff_inner_dim: Optional[int] = None,
+        ff_inner_dim: int | None = None,
         ff_bias: bool = True,
         attention_out_bias: bool = True,
         **kwargs,
@@ -416,8 +414,8 @@ class CogVideoXBlock(nn.Module):
         hidden_states: mx.array,
         encoder_hidden_states: mx.array,
         temb: mx.array,
-        image_rotary_emb: Optional[Tuple[mx.array, mx.array]] = None,
-    ) -> Tuple[mx.array, mx.array]:
+        image_rotary_emb: tuple[mx.array, mx.array] | None = None,
+    ) -> tuple[mx.array, mx.array]:
         text_seq_length = encoder_hidden_states.shape[1]
 
         # Norm + modulate
@@ -498,7 +496,7 @@ class CogVideoXTransformer3DModel(nn.Module):
         num_attention_heads: int = 30,
         attention_head_dim: int = 64,
         in_channels: int = 16,
-        out_channels: Optional[int] = 16,
+        out_channels: int | None = 16,
         flip_sin_to_cos: bool = True,
         freq_shift: int = 0,
         time_embed_dim: int = 512,
@@ -510,7 +508,7 @@ class CogVideoXTransformer3DModel(nn.Module):
         sample_height: int = 60,
         sample_frames: int = 49,
         patch_size: int = 2,
-        patch_size_t: Optional[int] = None,
+        patch_size_t: int | None = None,
         temporal_compression_ratio: int = 4,
         max_text_seq_length: int = 226,
         activation_fn: str = "gelu-approximate",
@@ -558,7 +556,7 @@ class CogVideoXTransformer3DModel(nn.Module):
         self.time_embedding = TimestepEmbedding(inner_dim, time_embed_dim, timestep_activation_fn)
 
         # 3. Transformer blocks
-        self.transformer_blocks: List[CogVideoXBlock] = []
+        self.transformer_blocks: list[CogVideoXBlock] = []
         for _ in range(num_layers):
             self.transformer_blocks.append(
                 CogVideoXBlock(
@@ -597,10 +595,10 @@ class CogVideoXTransformer3DModel(nn.Module):
         hidden_states: mx.array,
         encoder_hidden_states: mx.array,
         timestep: mx.array,
-        timestep_cond: Optional[mx.array] = None,
-        inpaint_latents: Optional[mx.array] = None,
-        control_latents: Optional[mx.array] = None,
-        image_rotary_emb: Optional[Tuple[mx.array, mx.array]] = None,
+        timestep_cond: mx.array | None = None,
+        inpaint_latents: mx.array | None = None,
+        control_latents: mx.array | None = None,
+        image_rotary_emb: tuple[mx.array, mx.array] | None = None,
     ) -> mx.array:
         """Forward pass.
 
@@ -688,8 +686,8 @@ class CogVideoXTransformer3DModel(nn.Module):
     def from_pretrained(
         cls,
         pretrained_model_path: str,
-        subfolder: str = None,
-        transformer_additional_kwargs: dict = None,
+        subfolder: str | None = None,
+        transformer_additional_kwargs: dict | None = None,
     ):
         """Load from mlx-forge converted dir or PyTorch HuggingFace dir."""
         from videox_fun_mlx.utils import load_config, load_mlx_weights

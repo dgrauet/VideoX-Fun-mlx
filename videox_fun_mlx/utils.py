@@ -3,7 +3,6 @@
 import json
 import os
 from pathlib import Path
-from typing import Optional
 
 import mlx.core as mx
 
@@ -118,7 +117,7 @@ def load_mlx_weights(path: str, component: str) -> dict:
     raise FileNotFoundError(f"No weights for '{component}' found in {path}")
 
 
-def get_quantize_config(path: str) -> Optional[dict]:
+def get_quantize_config(path: str) -> dict | None:
     """Read quantize_config.json if present. Returns None if not quantized."""
     config_file = os.path.join(path, "quantize_config.json")
     if not os.path.exists(config_file):
@@ -133,7 +132,7 @@ def quantize_model_from_weights(model, weights: dict, path: str, component: str)
     Must be called BEFORE load_weights so that QuantizedLinear layers
     are in place to receive the quantized weight format.
     """
-    import mlx.nn as nn
+    from mlx import nn
 
     qconfig = get_quantize_config(path)
     if qconfig is not None:

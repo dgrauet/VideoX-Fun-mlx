@@ -6,11 +6,8 @@ Provides:
 - apply_rotary_emb: applies rotary embeddings to a tensor
 """
 
-from typing import Optional, Tuple, Union
-
 import mlx.core as mx
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # 1D sinusoidal helpers (numpy, computed once)
@@ -64,7 +61,7 @@ def _get_2d_sincos_pos_embed_from_grid(embed_dim: int, grid: np.ndarray) -> np.n
 
 def get_3d_sincos_pos_embed(
     embed_dim: int,
-    spatial_size: Union[int, Tuple[int, int]],
+    spatial_size: int | tuple[int, int],
     temporal_size: int,
     spatial_interpolation_scale: float = 1.0,
     temporal_interpolation_scale: float = 1.0,
@@ -125,7 +122,7 @@ def _get_1d_rotary_pos_embed(
     dim: int,
     pos: np.ndarray,
     theta: float = 10000.0,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Compute 1D rotary positional embedding frequencies.
 
     Uses the CogVideoX convention: cos/sin are repeat-interleaved so that each
@@ -159,13 +156,13 @@ def _get_1d_rotary_pos_embed(
 
 def get_3d_rotary_pos_embed(
     embed_dim: int,
-    crops_coords: Tuple[Tuple[int, int], Tuple[int, int]],
-    grid_size: Tuple[int, int],
+    crops_coords: tuple[tuple[int, int], tuple[int, int]],
+    grid_size: tuple[int, int],
     temporal_size: int,
     theta: int = 10000,
     grid_type: str = "linspace",
-    max_size: Optional[Tuple[int, int]] = None,
-) -> Tuple[mx.array, mx.array]:
+    max_size: tuple[int, int] | None = None,
+) -> tuple[mx.array, mx.array]:
     """RoPE for video tokens with 3D structure.
 
     Ported from ``videox_fun/pipeline/pipeline_cogvideox_fun_inpaint.py:48-139``.
@@ -234,7 +231,7 @@ def get_3d_rotary_pos_embed(
 
 def apply_rotary_emb(
     x: mx.array,
-    freqs: Tuple[mx.array, mx.array],
+    freqs: tuple[mx.array, mx.array],
     use_real_unbind_dim: int = -1,
 ) -> mx.array:
     """Apply rotary positional embedding to tensor *x*.

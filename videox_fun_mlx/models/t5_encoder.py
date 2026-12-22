@@ -7,10 +7,9 @@ Architecture: T5-v1.1-XXL with gated-GELU feed-forward.
 import json
 import math
 import os
-from typing import Optional
 
 import mlx.core as mx
-import mlx.nn as nn
+from mlx import nn
 
 
 class T5RMSNorm(nn.Module):
@@ -96,8 +95,8 @@ class T5Attention(nn.Module):
     def __call__(
         self,
         x: mx.array,
-        position_bias: Optional[mx.array] = None,
-        attention_mask: Optional[mx.array] = None,
+        position_bias: mx.array | None = None,
+        attention_mask: mx.array | None = None,
     ) -> tuple:
         B, L, _ = x.shape
 
@@ -327,7 +326,7 @@ class T5EncoderStack(nn.Module):
             )
         self.final_layer_norm = T5RMSNorm(d_model, eps)
 
-    def __call__(self, x: mx.array, attention_mask: Optional[mx.array] = None) -> mx.array:
+    def __call__(self, x: mx.array, attention_mask: mx.array | None = None) -> mx.array:
         position_bias = None
         for block in self.block:
             x, position_bias = block(x, position_bias, attention_mask)
