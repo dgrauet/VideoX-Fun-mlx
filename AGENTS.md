@@ -39,6 +39,11 @@ uvx ruff@0.17.8 format --check videox_fun_mlx tests
   `ci.yml`, in the `dev` extra and in `required-version` (`pyproject.toml`), and in this file.
 - The `ty check` step of the CI `type` job is informative and does not block.
 - macOS test jobs are skipped on draft PRs, docs-only PRs and pushes to `main`, so run the tests locally.
+- The repository owner can replace the macOS job of a PR by a local run: when the head commit carries a
+  successful `local/macos (default)` status from the owner's account, the plan job skips it. The status
+  comes from [mac-gate](https://github.com/dgrauet/mac-gate), run before pushing, and is tied to the
+  commit: each new push needs a new run. Contributors have nothing to do: without the status, the macOS
+  job runs as usual. The weekly run always uses GitHub's runners.
 
 ## Tests
 
