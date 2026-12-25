@@ -22,7 +22,7 @@ Available on HuggingFace:
 ## Requirements
 
 - Apple Silicon Mac (M1 or later)
-- Python 3.10+
+- Python 3.11+
 - MLX 0.27+
 
 ## Quick Start
